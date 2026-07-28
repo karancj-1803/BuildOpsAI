@@ -13,7 +13,7 @@ export const Badge: React.FC<BadgeProps> = ({
   size = 'md',
   ...props
 }) => {
-  const base = 'inline-flex items-center font-medium rounded-full select-none';
+  const base = 'inline-flex items-center justify-center whitespace-nowrap shrink-0 font-medium rounded-full select-none';
 
   const variants = {
     default: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700',

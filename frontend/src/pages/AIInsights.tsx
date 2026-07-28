@@ -8,13 +8,13 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 export const AIInsights: React.FC = () => {
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 p-6 rounded-xl border border-amber-900/30 text-white shadow-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent dark:from-amber-950/40 dark:via-slate-900 dark:to-slate-900 p-6 rounded-xl border border-slate-200 dark:border-amber-900/30 text-slate-900 dark:text-white shadow-sm dark:shadow-md">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand/20 text-brand text-xs font-bold border border-brand/40">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-orange-400 text-xs font-bold border border-brand/20 dark:border-brand/40">
             <Sparkles className="w-3.5 h-3.5" /> Construction Predictive Engine
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Enterprise Risk & Efficiency Intelligence</h1>
-          <p className="text-xs text-slate-300 max-w-xl">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Enterprise Risk & Efficiency Intelligence</h1>
+          <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl">
             Automated site log synthesis, weather shear analysis, material price arbitrage, and schedule risk mitigation.
           </p>
         </div>

@@ -49,7 +49,7 @@ export const TopNav: React.FC<TopNavProps> = () => {
             <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
               BuildOps<span className="text-brand">AI</span>
             </span>
-            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
+            <span className="text-[10px] font-medium mt-1 text-slate-500 dark:text-slate-400 leading-tight">
               Enterprise Intelligence
             </span>
           </div>
@@ -94,9 +94,9 @@ export const TopNav: React.FC<TopNavProps> = () => {
           className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
         >
           {theme === 'dark' ? (
-            <Sun className="w-4 h-4 text-amber-400" />
+            <Sun className="w-5 h-5 text-amber-400" />
           ) : (
-            <Moon className="w-4 h-4 text-slate-600" />
+            <Moon className="w-5 h-5 text-slate-600" />
           )}
         </button>
 
@@ -109,7 +109,7 @@ export const TopNav: React.FC<TopNavProps> = () => {
             }}
             className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md relative transition-colors"
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-5 h-5" />
             <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-brand rounded-full ring-2 ring-white dark:ring-slate-900" />
           </button>
 

@@ -51,26 +51,26 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Executive Welcome & Today's Summary Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white p-6 rounded-xl border border-slate-700 shadow-md">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-transparent dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-sm dark:shadow-md">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand/20 text-brand border border-brand/30">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-orange-400 border border-brand/20 dark:border-brand/30">
               Executive Briefing
             </span>
-            <span className="text-xs text-slate-400">Tuesday, July 28, 2026</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Tuesday, July 28, 2026</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome back, Marcus Vance
           </h1>
-          <p className="text-xs text-slate-300 max-w-xl">
-            You have <span className="text-amber-400 font-semibold">2 active alerts</span> across 5 active job sites. Site safety rating is maintain at 98.4% ISO compliant.
+          <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl">
+            You have <span className="text-brand dark:text-amber-400 font-semibold">2 active alerts</span> across 5 active job sites. Site safety rating is maintain at 98.4% ISO compliant.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
-            className="border-slate-600 text-slate-200 hover:bg-slate-800 hover:text-white"
+            className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
             onClick={() => navigate('/projects')}
           >
             View Projects

@@ -62,21 +62,21 @@ export const Safety: React.FC = () => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Incident Ref</TableHead>
-                <TableHead>Job Site</TableHead>
-                <TableHead>Severity</TableHead>
+                <TableHead className="whitespace-nowrap">Incident Ref</TableHead>
+                <TableHead className="whitespace-nowrap">Job Site</TableHead>
+                <TableHead className="whitespace-nowrap">Severity</TableHead>
                 <TableHead>Observation Title</TableHead>
-                <TableHead>Inspection Date</TableHead>
-                <TableHead>Auditor</TableHead>
-                <TableHead>Resolution Status</TableHead>
+                <TableHead className="whitespace-nowrap">Inspection Date</TableHead>
+                <TableHead className="whitespace-nowrap">Auditor</TableHead>
+                <TableHead className="whitespace-nowrap">Resolution Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {initialSafetyIncidents.map((s) => (
                 <TableRow key={s.id}>
-                  <TableCell className="font-bold text-slate-700 dark:text-slate-300">{s.id}</TableCell>
-                  <TableCell className="font-semibold text-slate-800 dark:text-slate-200">{s.projectName}</TableCell>
-                  <TableCell>
+                  <TableCell className="font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">{s.id}</TableCell>
+                  <TableCell className="font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">{s.projectName}</TableCell>
+                  <TableCell className="whitespace-nowrap">
                     {s.severity === 'Near Miss' ? (
                       <Badge variant="warning">Near Miss</Badge>
                     ) : s.severity === 'Moderate' ? (
@@ -85,10 +85,10 @@ export const Safety: React.FC = () => {
                       <Badge variant="info">Minor</Badge>
                     )}
                   </TableCell>
-                  <TableCell>{s.title}</TableCell>
-                  <TableCell>{s.date}</TableCell>
-                  <TableCell>{s.inspector}</TableCell>
-                  <TableCell>
+                  <TableCell className="min-w-[220px]">{s.title}</TableCell>
+                  <TableCell className="whitespace-nowrap">{s.date}</TableCell>
+                  <TableCell className="whitespace-nowrap">{s.inspector}</TableCell>
+                  <TableCell className="whitespace-nowrap">
                     {s.status === 'Resolved' ? (
                       <Badge variant="success">Resolved</Badge>
                     ) : (
