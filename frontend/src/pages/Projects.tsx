@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -6,7 +6,7 @@ import { Select } from '../components/ui/Select';
 import { StatusChip } from '../components/ui/StatusChip';
 import { Modal } from '../components/ui/Modal';
 import { EmptyState } from '../components/ui/EmptyState';
-import { initialProjects } from '../services/projectService';
+import { initialProjects, getProjectsApi, createProjectApi } from '../services/projectService';
 import { Project, HealthStatus } from '../types';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import {
@@ -32,6 +32,16 @@ export const Projects: React.FC = () => {
   const [newProjectBudget, setNewProjectBudget] = useState('');
   const [newProjectManager, setNewProjectManager] = useState('');
 
+  useEffect(() => {
+    async function loadProjects() {
+      const apiProjects = await getProjectsApi();
+      if (apiProjects && apiProjects.length > 0) {
+        setProjectsList(apiProjects);
+      }
+    }
+    loadProjects();
+  }, []);
+
   const filteredProjects = projectsList.filter((p) => {
     const matchesSearch =
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -41,12 +51,11 @@ export const Projects: React.FC = () => {
     return matchesSearch && matchesStatus;
   });
 
-  const handleCreateProject = (e: React.FormEvent) => {
+  const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProjectName.trim()) return;
 
-    const newProj: Project = {
-      id: `proj-${Date.now()}`,
+    const newProjData: Partial<Project> = {
       name: newProjectName,
       code: newProjectCode || `PRJ-2026-0${projectsList.length + 1}`,
       location: newProjectLocation || 'New York, NY',
@@ -61,7 +70,8 @@ export const Projects: React.FC = () => {
       delayedTasksCount: 0,
     };
 
-    setProjectsList([newProj, ...projectsList]);
+    const createdProj = await createProjectApi(newProjData);
+    setProjectsList([createdProj, ...projectsList]);
     setIsModalOpen(false);
 
     // Reset Form

@@ -1,10 +1,12 @@
 import { Project, TaskItem, BudgetItem, SafetyIncident, DocumentItem, AIInsight } from '../types';
+import { apiFetch } from './api';
 
 /**
- * Enterprise Service Contracts for Construction Domain.
- * Clean, decoupled design allowing quick swap to FastAPI backend endpoints.
+ * Enterprise Service Layer linked directly to FastAPI Backend.
+ * Includes graceful fallbacks so the UI remains operational offline or during development.
  */
 
+// Initial fallback sample dataset
 export const initialProjects: Project[] = [
   {
     id: 'proj-01',
@@ -116,28 +118,6 @@ export const initialTasks: TaskItem[] = [
     priority: 'Critical',
     status: 'In Progress',
     category: 'Foundation',
-  },
-  {
-    id: 'task-104',
-    projectId: 'proj-03',
-    projectName: 'Green Energy Solar Plant',
-    title: 'Substation Transformer Cable Pulling',
-    assignee: 'Electrical Team B',
-    dueDate: '2026-08-12',
-    priority: 'Medium',
-    status: 'In Review',
-    category: 'Electrical',
-  },
-  {
-    id: 'task-105',
-    projectId: 'proj-01',
-    projectName: 'Apex Tower Phase II',
-    title: 'Curtain Wall Glass Panel Delivery',
-    assignee: 'Procurement Ops',
-    dueDate: '2026-08-01',
-    priority: 'High',
-    status: 'To Do',
-    category: 'Facade',
   }
 ];
 
@@ -169,16 +149,6 @@ export const initialSafetyIncidents: SafetyIncident[] = [
     title: 'Minor Hand Abrasion during Rebar handling',
     status: 'Resolved',
     inspector: 'Maria Santos',
-  },
-  {
-    id: 'sec-03',
-    projectId: 'proj-01',
-    projectName: 'Apex Tower Phase II',
-    date: '2026-07-15',
-    severity: 'Moderate',
-    title: 'Hydraulic Fluid Leak on Crane 3',
-    status: 'Under Investigation',
-    inspector: 'Alan Vance',
   }
 ];
 
@@ -202,26 +172,6 @@ export const initialDocuments: DocumentItem[] = [
     updatedAt: '2026-07-18',
     author: 'Elena Rostova',
     version: 'v1.0',
-  },
-  {
-    id: 'doc-03',
-    projectId: 'proj-01',
-    title: 'City_Building_Permit_Phase2_Approved.pdf',
-    category: 'Permit',
-    size: '2.1 MB',
-    updatedAt: '2026-06-11',
-    author: 'City Inspectorate',
-    version: 'v1.0',
-  },
-  {
-    id: 'doc-04',
-    projectId: 'proj-03',
-    title: 'Environmental_Impact_Compliance_Report.pdf',
-    category: 'Safety Log',
-    size: '8.7 MB',
-    updatedAt: '2026-07-20',
-    author: 'David Chen',
-    version: 'v2.1',
   }
 ];
 
@@ -247,16 +197,71 @@ export const initialAIInsights: AIInsight[] = [
     description: 'Regional structural steel prices in Illinois dropped 4.2%. Bulk locking Q3 order can save approx $140,000.',
     createdAt: '2026-07-26',
     recommendedAction: 'Issue advance purchase order to Midwestern Steel Fabrication Inc.',
-  },
-  {
-    id: 'ai-03',
-    projectId: 'proj-01',
-    projectName: 'Apex Tower Phase II',
-    type: 'Safety Recommendation',
-    impact: 'High',
-    title: 'Crane Operations Wind Shear Caution',
-    description: 'Predicted gust speeds above 38 mph between 14:00 - 17:00 tomorrow on tower crane 1.',
-    createdAt: '2026-07-28',
-    recommendedAction: 'Pause heavy glass panel hoisting after 13:30 to maintain zero-incident safety threshold.',
   }
 ];
+
+/**
+ * FastAPI API Call Wrappers
+ */
+export async function getProjectsApi(): Promise<Project[]> {
+  try {
+    const data = await apiFetch<any[]>('/projects');
+    if (Array.isArray(data) && data.length > 0) {
+      return data.map((p) => ({
+        id: p.id,
+        name: p.name,
+        code: p.code,
+        location: p.location,
+        startDate: p.start_date,
+        targetEndDate: p.target_end_date,
+        budget: Number(p.budget),
+        spent: Number(p.spent || 0),
+        progress: p.progress || 0,
+        status: p.status,
+        manager: p.manager?.full_name || 'Marcus Vance',
+        activeWorkforce: p.active_workforce || 0,
+        delayedTasksCount: 0,
+      }));
+    }
+  } catch (err) {
+    console.log('FastAPI offline, using static initial projects:', err);
+  }
+  return initialProjects;
+}
+
+export async function createProjectApi(newProj: Partial<Project>): Promise<Project> {
+  try {
+    const payload = {
+      name: newProj.name,
+      code: newProj.code,
+      location: newProj.location,
+      start_date: newProj.startDate,
+      target_end_date: newProj.targetEndDate,
+      budget: newProj.budget,
+      status: newProj.status,
+      active_workforce: newProj.activeWorkforce,
+    };
+    const res = await apiFetch<any>('/projects', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return {
+      id: res.id,
+      name: res.name,
+      code: res.code,
+      location: res.location,
+      startDate: res.start_date,
+      targetEndDate: res.target_end_date,
+      budget: Number(res.budget),
+      spent: Number(res.spent || 0),
+      progress: res.progress || 0,
+      status: res.status,
+      manager: 'Marcus Vance',
+      activeWorkforce: res.active_workforce || 0,
+      delayedTasksCount: 0,
+    };
+  } catch (err) {
+    console.log('FastAPI offline, returning local object:', err);
+    return newProj as Project;
+  }
+}
