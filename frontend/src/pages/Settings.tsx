@@ -3,11 +3,64 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../hooks/useAuth';
 import { Settings as SettingsIcon, User, Building2, Shield, Moon, Sun } from 'lucide-react';
 
 export const Settings: React.FC = () => {
+  const { user, updateUser } = useAuth();
   const { theme, setTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<'profile' | 'organization' | 'security' | 'preferences'>('profile');
+
+  const nameParts = (user?.name || 'User Profile').split(' ');
+  const [firstName, setFirstName] = useState(nameParts[0] || 'User');
+  const [lastName, setLastName] = useState(nameParts.slice(1).join(' ') || '');
+  const initials = (firstName[0] + (lastName[0] || '')).toUpperCase();
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(() => user?.avatarUrl || null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const avatarInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Show instant local preview & update AuthContext
+    const previewUrl = URL.createObjectURL(file);
+    setAvatarUrl(previewUrl);
+    updateUser({ avatarUrl: previewUrl });
+
+    // Upload file to backend / Supabase storage
+    setIsUploadingAvatar(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const token = localStorage.getItem('buildops_token');
+      const response = await fetch('http://localhost:8000/api/v1/auth/avatar', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (response.ok) {
+        const resData = await response.json();
+        if (resData.avatar_url) {
+          setAvatarUrl(resData.avatar_url);
+          updateUser({ avatarUrl: resData.avatar_url });
+        }
+      }
+    } catch {
+      // Keep local preview if offline
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleSaveProfile = () => {
+    updateUser({ name: `${firstName} ${lastName}`.trim() });
+    alert('Profile updated successfully');
+  };
 
   return (
     <div className="space-y-6">
@@ -19,6 +72,15 @@ export const Settings: React.FC = () => {
           Manage user profile, enterprise workspace parameters, security protocols, and theme appearance.
         </p>
       </div>
+
+      {/* Hidden Avatar Input */}
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleAvatarChange}
+        className="hidden"
+      />
 
       {/* Settings Navigation Tabs */}
       <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
@@ -76,21 +138,44 @@ export const Settings: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-4 py-2">
-              <div className="w-16 h-16 rounded-full bg-slate-800 text-white font-bold text-xl flex items-center justify-center border-2 border-brand">
-                MV
-              </div>
-              <Button variant="outline" size="sm">Change Avatar</Button>
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt="Avatar"
+                  className="w-16 h-16 rounded-full object-cover border-2 border-brand"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-slate-800 text-white font-bold text-xl flex items-center justify-center border-2 border-brand">
+                  {initials}
+                </div>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                isLoading={isUploadingAvatar}
+                onClick={() => avatarInputRef.current?.click()}
+              >
+                Change Avatar
+              </Button>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <Input label="First Name" defaultValue="Marcus" />
-              <Input label="Last Name" defaultValue="Vance" />
+              <Input
+                label="First Name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
+              <Input
+                label="Last Name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
             </div>
-            <Input label="Corporate Email" defaultValue="m.vance@buildops.ai" disabled helperText="Managed by SSO Administrator" />
-            <Input label="Title / Role" defaultValue="Chief Project Director" />
+            <Input label="Corporate Email" defaultValue={user?.email || 'user@buildops.ai'} disabled helperText="Managed by SSO Administrator" />
+            <Input label="Title / Role" defaultValue={user?.role || 'Project Director'} />
           </CardContent>
           <CardFooter>
-            <Button variant="primary" onClick={() => alert('Profile updated successfully')}>Save Changes</Button>
+            <Button variant="primary" onClick={handleSaveProfile}>Save Changes</Button>
           </CardFooter>
         </Card>
       )}

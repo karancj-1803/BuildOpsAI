@@ -41,3 +41,23 @@ async def logout(current_user: User = Depends(get_current_user)):
     Logout placeholder for JWT token invalidation / client cleanup.
     """
     return {"message": "Successfully logged out"}
+
+from fastapi import UploadFile, File
+from app.services.storage_service import StorageService
+
+@router.post("/avatar")
+async def upload_avatar(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Upload user profile avatar image to Supabase 'avatars' storage bucket.
+    """
+    storage = StorageService(bucket_name="avatars")
+    content = await file.read()
+    file_ext = file.filename.split('.')[-1] if '.' in file.filename else 'png'
+    file_name = f"user_{current_user.id}.{file_ext}"
+    
+    path = await storage.upload_file(file_name=file_name, file_content=content, content_type=file.content_type or "image/png")
+    public_url = await storage.get_public_url(path)
+    return {"avatar_url": public_url, "filename": file.filename}

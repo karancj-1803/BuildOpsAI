@@ -1,6 +1,10 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { cn } from '../../utils/cn';
+import { useAuth } from '../../hooks/useAuth';
+import { useTasks } from '../../hooks/useTasks';
+import { useSafety } from '../../hooks/useSafety';
+import { useProjectContext } from '../../contexts/ProjectContext';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -30,14 +34,22 @@ interface NavItem {
 
 export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse }) => {
   const navigate = useNavigate();
+  const { logout } = useAuth();
+  const { selectedProjectId, projects } = useProjectContext();
+  const { tasks } = useTasks(selectedProjectId || undefined, projects);
+  const { safetyReports } = useSafety(selectedProjectId || undefined);
+
+  const openIncidents = safetyReports.filter(
+    (s) => s.status !== 'Resolved' && s.status !== ('RESOLVED' as any)
+  ).length;
 
   const navItems: NavItem[] = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Projects', path: '/projects', icon: FolderKanban },
-    { name: 'Tasks', path: '/tasks', icon: CheckSquare, badge: '12' },
+    { name: 'Tasks', path: '/tasks', icon: CheckSquare, badge: tasks.length > 0 ? tasks.length.toString() : '0' },
     { name: 'Budget', path: '/budget', icon: DollarSign },
     { name: 'Procurement', path: '/procurement', icon: ShoppingCart },
-    { name: 'Safety', path: '/safety', icon: ShieldCheck, badge: 'Alert' },
+    { name: 'Safety', path: '/safety', icon: ShieldCheck, badge: openIncidents > 0 ? openIncidents.toString() : undefined },
     { name: 'Documents', path: '/documents', icon: FileText },
     { name: 'AI Insights', path: '/ai-insights', icon: Sparkles, badge: 'AI' },
     { name: 'Settings', path: '/settings', icon: Settings },
@@ -116,7 +128,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         </button>
 
         <button
-          onClick={() => navigate('/login')}
+          onClick={async () => {
+            await logout();
+            navigate('/login');
+          }}
           className={cn(
             'w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors group relative'
           )}

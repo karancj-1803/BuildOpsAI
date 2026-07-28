@@ -1,38 +1,66 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Input } from '../components/ui/Input';
 import { Select } from '../components/ui/Select';
 import { Button } from '../components/ui/Button';
 import { User, Mail, Lock, ShieldCheck, ArrowRight } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
+
+const registerSchema = z.object({
+  fullName: z.string().min(2, 'Full name is required'),
+  email: z.string().email('Please enter a valid corporate email'),
+  role: z.string(),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  confirmPassword: z.string().min(6, 'Confirm password is required'),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ['confirmPassword'],
+});
+
+type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export const Register: React.FC = () => {
   const navigate = useNavigate();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState('Project Manager');
-  const [isLoading, setIsLoading] = useState(false);
+  const { register: registerAuth } = useAuth();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password !== confirmPassword) {
-      alert('Passwords do not match');
-      return;
-    }
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      fullName: '',
+      email: '',
+      role: 'Project Manager',
+      password: '',
+      confirmPassword: '',
+    },
+  });
+
+  const onSubmit = async (values: RegisterFormValues) => {
+    setErrorMessage(null);
+    try {
+      await registerAuth({
+        full_name: values.fullName,
+        email: values.email,
+        password: values.password,
+        role: values.role,
+      });
       navigate('/dashboard');
-    }, 600);
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Registration failed. Please check details.');
+    }
   };
 
   const roleOptions = [
     { value: 'Project Manager', label: 'Project Manager' },
     { value: 'Site Engineer', label: 'Site Engineer' },
-    { value: 'Safety Officer', label: 'Safety Officer / Inspector' },
-    { value: 'Executive', label: 'Enterprise Executive' },
-    { value: 'Subcontractor', label: 'Subcontractor Trade Lead' },
+    { value: 'Admin', label: 'Enterprise Administrator' },
   ];
 
   return (
@@ -46,13 +74,17 @@ export const Register: React.FC = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3.5">
+      {errorMessage && (
+        <div className="p-3 text-xs font-semibold text-red-600 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-md">
+          {errorMessage}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
         <Input
           label="Full Name"
-          type="text"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          {...register('fullName')}
+          error={errors.fullName?.message}
           placeholder="e.g. Elena Rostova"
           leftIcon={<User className="w-4 h-4" />}
         />
@@ -60,36 +92,32 @@ export const Register: React.FC = () => {
         <Input
           label="Work Email"
           type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          {...register('email')}
+          error={errors.email?.message}
           placeholder="name@company.com"
           leftIcon={<Mail className="w-4 h-4" />}
         />
 
         <Select
           label="Operational Role"
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
+          {...register('role')}
           options={roleOptions}
         />
 
         <Input
           label="Password"
           type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Minimum 8 characters"
+          {...register('password')}
+          error={errors.password?.message}
+          placeholder="Minimum 6 characters"
           leftIcon={<Lock className="w-4 h-4" />}
         />
 
         <Input
           label="Confirm Password"
           type="password"
-          required
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
+          {...register('confirmPassword')}
+          error={errors.confirmPassword?.message}
           placeholder="Re-enter password"
           leftIcon={<ShieldCheck className="w-4 h-4" />}
         />
@@ -99,7 +127,7 @@ export const Register: React.FC = () => {
           variant="primary"
           size="lg"
           className="w-full font-semibold mt-2"
-          isLoading={isLoading}
+          isLoading={isSubmitting}
           rightIcon={<ArrowRight className="w-4 h-4" />}
         >
           Create Account

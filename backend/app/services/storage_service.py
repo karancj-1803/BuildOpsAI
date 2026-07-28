@@ -28,8 +28,9 @@ class StorageService:
         if self.client:
             try:
                 logger.info(f"Uploading file {file_name} to Supabase Storage bucket '{self.bucket_name}'...")
+                # Pass file_name (relative path within bucket) to avoid duplicate bucket prefix in URL path
                 res = self.client.storage.from_(self.bucket_name).upload(
-                    file_path,
+                    file_name,
                     file_content,
                     file_options={"content-type": content_type, "upsert": "true"}
                 )
@@ -45,10 +46,11 @@ class StorageService:
         """
         Generates public URL for a file stored in Supabase Storage.
         """
+        clean_path = file_path[len(self.bucket_name) + 1:] if file_path.startswith(f"{self.bucket_name}/") else file_path
         if self.client:
             try:
-                return self.client.storage.from_(self.bucket_name).get_public_url(file_path)
+                return self.client.storage.from_(self.bucket_name).get_public_url(clean_path)
             except Exception as e:
                 logger.warning(f"Failed to fetch public URL from Supabase SDK: {e}")
         
-        return f"{self.supabase_url}/storage/v1/object/public/{file_path}"
+        return f"{self.supabase_url}/storage/v1/object/public/{self.bucket_name}/{clean_path}"

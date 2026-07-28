@@ -1,356 +1,293 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/Card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { StatusChip } from '../components/ui/StatusChip';
-import { initialProjects, initialTasks, initialDocuments } from '../services/projectService';
-import { formatCurrency } from '../utils/formatters';
+import { Badge } from '../components/ui/Badge';
+import { useProjectContext } from '../contexts/ProjectContext';
+import { useNavigate } from 'react-router-dom';
 import {
   FolderKanban,
-  AlertCircle,
-  TrendingUp,
+  CheckSquare,
+  DollarSign,
   ShieldCheck,
+  TrendingUp,
+  AlertTriangle,
+  Activity,
   Calendar,
-  FileText,
-  Plus,
-  ArrowUpRight,
+  Sun,
+  Sparkles,
+  Zap,
+  Bell,
   Clock
 } from 'lucide-react';
 import {
   ResponsiveContainer,
-  BarChart,
-  Bar,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   Tooltip,
-  CartesianGrid,
-  AreaChart,
-  Area
+  CartesianGrid
 } from 'recharts';
-import { useNavigate } from 'react-router-dom';
+import { formatCurrency } from '../utils/formatters';
 
-const progressChartData = [
-  { month: 'Jan', ApexTower: 20, TransitHub: 35, SolarPlant: 10 },
-  { month: 'Feb', ApexTower: 28, TransitHub: 45, SolarPlant: 18 },
-  { month: 'Mar', ApexTower: 35, TransitHub: 52, SolarPlant: 25 },
-  { month: 'Apr', ApexTower: 44, TransitHub: 60, SolarPlant: 30 },
-  { month: 'May', ApexTower: 53, TransitHub: 68, SolarPlant: 36 },
-  { month: 'Jun', ApexTower: 63, TransitHub: 75, SolarPlant: 41 },
+const PERFORMANCE_SERIES = [
+  { month: 'Jan', planned: 10, actual: 12 },
+  { month: 'Feb', planned: 25, actual: 24 },
+  { month: 'Mar', planned: 40, actual: 42 },
+  { month: 'Apr', planned: 55, actual: 58 },
+  { month: 'May', planned: 70, actual: 67 },
+  { month: 'Jun', planned: 85, actual: 82 },
+  { month: 'Jul', planned: 100, actual: 94 },
 ];
 
-const budgetComparisonData = [
-  { category: 'Foundation', allocated: 8.5, spent: 8.4 },
-  { category: 'Structural', allocated: 18.0, spent: 12.2 },
-  { category: 'MEP Services', allocated: 10.5, spent: 4.8 },
-  { category: 'Facade', allocated: 5.0, spent: 2.1 },
-  { category: 'Fit-out', allocated: 3.0, spent: 0.9 },
+const UPCOMING_DEADLINES = [
+  { id: 1, task: 'Pour Concrete Core - Floors 22-25', project: 'Apex Tower Phase II', due: 'Aug 05, 2026', priority: 'Critical' },
+  { id: 2, task: 'HVAC Duct Installation Inspection', project: 'Metropolitan Transit Hub', due: 'Jul 30, 2026', priority: 'High' },
+  { id: 3, task: 'Foundation Piling Load Verification', project: 'Harbor Gateway Medical', due: 'Jul 26, 2026', priority: 'Critical' },
+];
+
+const TODAY_ACTIVITIES = [
+  { id: 1, text: 'Pouring high-strength concrete at elevator core Level 22', time: '08:30 AM', author: 'Marcus Vance' },
+  { id: 2, text: 'EHS Inspector completed scaffold toe-board compliance audit', time: '11:15 AM', author: 'Alan Vance' },
+  { id: 3, text: 'Midwestern Steel PO #9081 shipment dispatched', time: '01:45 PM', author: 'Elena Rostova' },
+];
+
+const RECENT_NOTIFICATIONS = [
+  { id: 1, text: 'Safety Warning: Heavy rainfall expected in Phoenix jobsite', time: '20m ago', type: 'warning' },
+  { id: 2, text: 'Budget Alert: Structural Steel allocation at 82% utilization', time: '1h ago', type: 'info' },
+];
+
+const AI_RECOMMENDATIONS = [
+  { id: 1, title: 'Foundation Piling Schedule Risk Mitigation', text: 'Deploy high-capacity soil dewatering pumps to prevent 12-day rain delay.' },
+  { id: 2, title: 'Steel Bulk Procurement Arbitrage', text: 'Regional structural steel prices dropped 4.2%. Bulk locking Q3 order saves $140,000.' },
 ];
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { selectedProjectName, projects } = useProjectContext();
+
+  const totalBudgetSum = projects.reduce((sum, p) => sum + p.budget, 0);
 
   return (
     <div className="space-y-6">
-      {/* Executive Welcome & Today's Summary Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 bg-gradient-to-r from-orange-500/10 via-amber-500/5 to-transparent dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white shadow-sm dark:shadow-md">
-        <div className="space-y-1.5">
+      {/* Top Banner & Jobsite Weather Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-subtle">
+        <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-orange-400 border border-brand/20 dark:border-brand/30">
-              Executive Briefing
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">Tuesday, July 28, 2026</span>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Enterprise Operations Control
+            </h1>
+            <Badge variant="info">Active Site: {selectedProjectName}</Badge>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Welcome back, Marcus Vance
-          </h1>
-          <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl">
-            You have <span className="text-brand dark:text-amber-400 font-semibold">2 active alerts</span> across 5 active job sites. Site safety rating is maintain at 98.4% ISO compliant.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Real-time capital project telemetry, safety index, financial tracking, and schedule risk index.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-            onClick={() => navigate('/projects')}
-          >
-            View Projects
-          </Button>
-          <Button
-            variant="primary"
-            leftIcon={<Plus className="w-4 h-4" />}
-            onClick={() => navigate('/projects')}
-          >
-            Create Project
-          </Button>
+        {/* 8. Jobsite Weather Widget Placeholder */}
+        <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200/60 dark:border-slate-700/60 text-xs">
+          <Sun className="w-6 h-6 text-amber-500 animate-pulse" />
+          <div>
+            <span className="font-bold text-slate-800 dark:text-slate-200">Austin, TX Jobsite Weather</span>
+            <span className="text-[11px] text-slate-500 block">84°F Sunny | Wind: 8 mph SSE | Humidity: 42%</span>
+          </div>
         </div>
       </div>
 
-      {/* Top Project Health Summary & Overview */}
-      <Card>
-        <CardHeader className="flex-row items-center justify-between">
-          <div>
-            <CardTitle>Portfolio Health & Operational Status</CardTitle>
-            <CardDescription>Real-time status across active project sites</CardDescription>
-          </div>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/projects')} rightIcon={<ArrowUpRight className="w-3.5 h-3.5" />}>
-            Full Report
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {initialProjects.slice(0, 4).map((p) => (
-              <div key={p.id} className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col justify-between space-y-2">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate max-w-[140px]">{p.name}</h4>
-                    <p className="text-[10px] text-slate-500">{p.location}</p>
-                  </div>
-                  <StatusChip status={p.status} type="health" />
-                </div>
-                <div className="space-y-1 pt-1">
-                  <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                    <span>Progress</span>
-                    <span>{p.progress}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${
-                        p.status === 'Delayed' ? 'bg-red-500' : p.status === 'At Risk' ? 'bg-amber-500' : 'bg-brand'
-                      }`}
-                      style={{ width: `${p.progress}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Four KPI Cards */}
+      {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* KPI 1 */}
-        <Card>
+        <Card hoverable onClick={() => navigate('/projects')}>
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Active Projects</p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">5</h3>
-              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium flex items-center gap-0.5">
-                <ArrowUpRight className="w-3 h-3" /> 2 onboarding Q3
-              </p>
+              <p className="text-xs font-semibold text-slate-500">Active Capital Projects</p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{projects.length} Sites</h3>
+              <span className="text-[10px] text-emerald-600 font-medium flex items-center gap-0.5 mt-1">
+                <TrendingUp className="w-3 h-3" /> 100% Active Operational
+              </span>
             </div>
-            <div className="w-12 h-12 rounded-lg bg-brand/10 dark:bg-brand/20 text-brand flex items-center justify-center">
+            <div className="p-3 bg-brand/10 text-brand rounded-xl">
               <FolderKanban className="w-6 h-6" />
             </div>
           </CardContent>
         </Card>
 
-        {/* KPI 2 */}
+        {/* 1. Project Health Score Gauge */}
         <Card>
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Delayed Tasks</p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">15</h3>
-              <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-medium">
-                Requires supervisor sign-off
-              </p>
+              <p className="text-xs font-semibold text-slate-500">Project Health Index</p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">94.8 / 100</h3>
+              <span className="text-[10px] text-emerald-600 font-medium flex items-center gap-0.5 mt-1">
+                <ShieldCheck className="w-3 h-3" /> Low Risk Profile
+              </span>
             </div>
-            <div className="w-12 h-12 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-500 flex items-center justify-center">
-              <AlertCircle className="w-6 h-6" />
+            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-500 rounded-xl">
+              <Activity className="w-6 h-6" />
             </div>
           </CardContent>
         </Card>
 
-        {/* KPI 3 */}
+        {/* 2. Overall Risk Meter */}
         <Card>
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Budget Utilization</p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">68.4%</h3>
-              <p className="text-[10px] text-slate-500 mt-1 font-medium">
-                {formatCurrency(159800000)} / {formatCurrency(234500000)}
-              </p>
+              <p className="text-xs font-semibold text-slate-500">Schedule Risk Index</p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">Low (3.2%)</h3>
+              <span className="text-[10px] text-amber-600 font-medium flex items-center gap-0.5 mt-1">
+                <AlertTriangle className="w-3 h-3" /> 1 Critical Path Risk
+              </span>
             </div>
-            <div className="w-12 h-12 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-500 flex items-center justify-center">
-              <TrendingUp className="w-6 h-6" />
+            <div className="p-3 bg-amber-50 dark:bg-amber-950/50 text-amber-500 rounded-xl">
+              <AlertTriangle className="w-6 h-6" />
             </div>
           </CardContent>
         </Card>
 
-        {/* KPI 4 */}
-        <Card>
+        <Card hoverable onClick={() => navigate('/budget')}>
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Safety Score</p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">98.4<span className="text-xs font-normal text-slate-400">/100</span></h3>
-              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium">
-                Zero critical incidents
-              </p>
+              <p className="text-xs font-semibold text-slate-500">Total Portfolio Value</p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{formatCurrency(totalBudgetSum)}</h3>
+              <span className="text-[10px] text-slate-400 mt-1 block">Approved Capital Allocation</span>
             </div>
-            <div className="w-12 h-12 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-500 flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" />
+            <div className="p-3 bg-blue-50 dark:bg-blue-950/50 text-blue-500 rounded-xl">
+              <DollarSign className="w-6 h-6" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Analytics Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Project Progress Area Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Project Milestone Progress</CardTitle>
-            <CardDescription>Monthly completion trajectory % across major sites</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-72 w-full pt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={progressChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="apexColor" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#C96A1B" stopOpacity={0.4}/>
-                      <stop offset="95%" stopColor="#C96A1B" stopOpacity={0}/>
-                    </linearGradient>
-                    <linearGradient id="transitColor" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.4}/>
-                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                  <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} unit="%" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#1e293b',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '12px',
-                      color: '#f8fafc',
-                    }}
-                  />
-                  <Area type="monotone" dataKey="ApexTower" name="Apex Tower" stroke="#C96A1B" strokeWidth={2} fillOpacity={1} fill="url(#apexColor)" />
-                  <Area type="monotone" dataKey="TransitHub" name="Transit Hub" stroke="#2563EB" strokeWidth={2} fillOpacity={1} fill="url(#transitColor)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Budget vs Actual Spend Bar Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Budget vs Actual Spend ($ Millions)</CardTitle>
-            <CardDescription>Capital allocation vs actual expenditure for Apex Tower</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-72 w-full pt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={budgetComparisonData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                  <XAxis dataKey="category" stroke="#94a3b8" fontSize={10} tickLine={false} />
-                  <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#1e293b',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '12px',
-                      color: '#f8fafc',
-                    }}
-                  />
-                  <Bar dataKey="allocated" name="Allocated ($M)" fill="#475569" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="spent" name="Spent ($M)" fill="#C96A1B" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Bottom Section: Activity, Deadlines, Recent Documents */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Activity Timeline */}
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <Clock className="w-4 h-4 text-brand" /> Site Activity Timeline
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
-              <div className="relative pl-7">
-                <div className="absolute left-1.5 top-1 w-3 h-3 rounded-full bg-brand ring-4 ring-white dark:ring-slate-900" />
-                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Concrete Core Pour Completed</p>
-                <p className="text-[11px] text-slate-500">Apex Tower Level 22 • 42 mins ago</p>
-              </div>
-
-              <div className="relative pl-7">
-                <div className="absolute left-1.5 top-1 w-3 h-3 rounded-full bg-blue-500 ring-4 ring-white dark:ring-slate-900" />
-                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">OSHA Safety Audit Passed</p>
-                <p className="text-[11px] text-slate-500">Phoenix Solar Plant • 2 hours ago</p>
-              </div>
-
-              <div className="relative pl-7">
-                <div className="absolute left-1.5 top-1 w-3 h-3 rounded-full bg-amber-500 ring-4 ring-white dark:ring-slate-900" />
-                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">Subcontractor Change Order</p>
-                <p className="text-[11px] text-slate-500">Transit Hub • 4 hours ago</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Upcoming Deadlines */}
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <Calendar className="w-4 h-4 text-brand" /> Upcoming Deadlines
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {initialTasks.slice(0, 3).map((t) => (
-                <div key={t.id} className="p-3 rounded-md bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between">
-                  <div>
-                    <h5 className="text-xs font-semibold text-slate-800 dark:text-slate-200">{t.title}</h5>
-                    <p className="text-[10px] text-slate-500">{t.projectName}</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[11px] font-bold text-brand">{t.dueDate}</span>
-                    <p className="text-[9px] text-slate-400">{t.priority} Priority</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Recent Documents */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <FileText className="w-4 h-4 text-brand" /> Site Documents
-            </CardTitle>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/documents')} className="text-xs">
-              View All
+      {/* 6. Quick Actions Grid */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Zap className="w-4 h-4 text-brand" /> Operational Quick Actions
+          </CardTitle>
+          <CardDescription>Rapid action shortcuts for site engineers and project directors</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Button variant="outline" size="sm" className="justify-start text-xs" leftIcon={<FolderKanban className="w-4 h-4 text-brand" />} onClick={() => navigate('/projects')}>
+              Create Job Site
             </Button>
+            <Button variant="outline" size="sm" className="justify-start text-xs" leftIcon={<CheckSquare className="w-4 h-4 text-brand" />} onClick={() => navigate('/tasks')}>
+              Create Site Task
+            </Button>
+            <Button variant="outline" size="sm" className="justify-start text-xs" leftIcon={<DollarSign className="w-4 h-4 text-brand" />} onClick={() => navigate('/budget')}>
+              Add Budget Allocation
+            </Button>
+            <Button variant="outline" size="sm" className="justify-start text-xs" leftIcon={<ShieldCheck className="w-4 h-4 text-brand" />} onClick={() => navigate('/safety')}>
+              Log Safety Hazard
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* 7. Construction Progress Timeline Chart */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="text-base">Planned vs. Actual Milestone Completion (%)</CardTitle>
+            <CardDescription>Enterprise schedule performance S-Curve analysis</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {initialDocuments.slice(0, 3).map((doc) => (
-                <div key={doc.id} className="p-2.5 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800/50 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors flex items-center justify-between cursor-pointer">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-2 rounded bg-slate-100 dark:bg-slate-800 text-brand shrink-0">
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{doc.title}</p>
-                      <p className="text-[10px] text-slate-400">{doc.category} • {doc.size}</p>
-                    </div>
-                  </div>
-                  <span className="text-[10px] text-slate-500 shrink-0">{doc.version}</span>
+          <CardContent className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={PERFORMANCE_SERIES}>
+                <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} />
+                <YAxis stroke="#94a3b8" fontSize={11} tickFormatter={(v) => `${v}%`} />
+                <Tooltip formatter={(v: any) => [`${v}%`, 'Completion']} />
+                <Area type="monotone" dataKey="planned" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.15} strokeWidth={2} name="Planned Target" />
+                <Area type="monotone" dataKey="actual" stroke="#C96A1B" fill="#C96A1B" fillOpacity={0.25} strokeWidth={3} name="Actual Progress" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* 9. Recent AI Recommendations Placeholder */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-brand" /> Construction Intelligence Insights
+            </CardTitle>
+            <CardDescription>Predictive recommendations for schedule & cost optimization</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {AI_RECOMMENDATIONS.map((rec) => (
+              <div key={rec.id} className="p-3 bg-amber-500/5 dark:bg-amber-950/30 rounded-lg border border-amber-500/20 text-xs space-y-1">
+                <span className="font-bold text-amber-600 dark:text-amber-400 block">{rec.title}</span>
+                <p className="text-slate-600 dark:text-slate-300 leading-tight">{rec.text}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Deadlines & Today's Activities & Notifications Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* 3. Upcoming Deadlines */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-brand" /> Critical Milestone Deadlines
+            </CardTitle>
+            <CardDescription>High priority tasks nearing target completion date</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {UPCOMING_DEADLINES.map((dl) => (
+              <div key={dl.id} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-lg border border-slate-200/60 dark:border-slate-700/60 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[180px]">{dl.task}</span>
+                  <Badge variant={dl.priority === 'Critical' ? 'danger' : 'warning'}>{dl.priority}</Badge>
                 </div>
-              ))}
-            </div>
+                <div className="flex items-center justify-between mt-2 text-[11px] text-slate-500">
+                  <span>{dl.project}</span>
+                  <span className="font-medium text-brand">{dl.due}</span>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* 4. Today's Activities Feed */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Clock className="w-4 h-4 text-brand" /> Today's Site Log Activity
+            </CardTitle>
+            <CardDescription>Live jobsite updates from superintendents</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {TODAY_ACTIVITIES.map((act) => (
+              <div key={act.id} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-lg border border-slate-200/60 dark:border-slate-700/60 text-xs space-y-1">
+                <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <span>{act.author}</span>
+                  <span>{act.time}</span>
+                </div>
+                <p className="font-medium text-slate-800 dark:text-slate-200 leading-tight">{act.text}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* 5. Recent Notifications */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Bell className="w-4 h-4 text-brand" /> Site System Alerts
+            </CardTitle>
+            <CardDescription>High priority notifications and telemetry updates</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {RECENT_NOTIFICATIONS.map((n) => (
+              <div key={n.id} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-lg border border-slate-200/60 dark:border-slate-700/60 text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <Badge variant={n.type === 'warning' ? 'warning' : 'info'}>{n.type.toUpperCase()}</Badge>
+                  <span className="text-[10px] text-slate-400">{n.time}</span>
+                </div>
+                <p className="font-medium text-slate-800 dark:text-slate-200 leading-tight mt-1">{n.text}</p>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>

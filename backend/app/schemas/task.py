@@ -24,9 +24,17 @@ class TaskUpdate(BaseModel):
     category: str | None = None
     assignee_id: uuid.UUID | None = None
 
+class ProjectSimpleResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+    code: str
+
+    model_config = ConfigDict(from_attributes=True)
+
 class TaskResponse(TaskBase):
     id: uuid.UUID
     project_id: uuid.UUID
+    project: ProjectSimpleResponse | None = None
     assignee_id: uuid.UUID | None = None
     created_by: uuid.UUID | None = None
     created_at: datetime

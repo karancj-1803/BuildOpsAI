@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { AuthLayout } from '../components/layout/AuthLayout';
+import { ProtectedRoute } from '../components/layout/ProtectedRoute';
 import { Dashboard } from '../pages/Dashboard';
 import { Projects } from '../pages/Projects';
 import { Tasks } from '../pages/Tasks';
@@ -23,17 +24,19 @@ export const AppRoutes: React.FC = () => {
         <Route path="/register" element={<Register />} />
       </Route>
 
-      {/* Main App Routes with AppLayout */}
-      <Route element={<AppLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/projects" element={<Projects />} />
-        <Route path="/tasks" element={<Tasks />} />
-        <Route path="/budget" element={<Budget />} />
-        <Route path="/procurement" element={<Procurement />} />
-        <Route path="/safety" element={<Safety />} />
-        <Route path="/documents" element={<Documents />} />
-        <Route path="/ai-insights" element={<AIInsights />} />
-        <Route path="/settings" element={<Settings />} />
+      {/* Protected Main App Routes */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/tasks" element={<Tasks />} />
+          <Route path="/budget" element={<Budget />} />
+          <Route path="/procurement" element={<Procurement />} />
+          <Route path="/safety" element={<Safety />} />
+          <Route path="/documents" element={<Documents />} />
+          <Route path="/ai-insights" element={<AIInsights />} />
+          <Route path="/settings" element={<Settings />} />
+        </Route>
       </Route>
 
       {/* Fallback redirect */}
